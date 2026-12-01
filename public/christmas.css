@@ -1,0 +1,206 @@
+/* Tema de Natal — ativado por christmas.js (classe .christmas no <html>) quando CHRISTMAS_THEME=true. */
+:root.christmas {
+  --xmas-red: #c8323c;
+  --xmas-green: #1f7a4c;
+  --xmas-gold: #e8b64c;
+  --xmas-bg:
+    radial-gradient(circle at 12% 18%, rgb(200 50 60 / 9%), transparent 38%),
+    radial-gradient(circle at 88% 12%, rgb(31 122 76 / 10%), transparent 40%),
+    radial-gradient(circle at 50% 110%, rgb(255 255 255 / 90%), transparent 55%),
+    linear-gradient(180deg, #eef5fb 0%, #f7f2ee 100%);
+  --xmas-snow: #ffffff;
+  --xmas-snow-shadow: rgb(120 150 180 / 55%);
+}
+:root.christmas[data-theme="dark"] {
+  --xmas-bg:
+    radial-gradient(1px 1px at 15% 20%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 8%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 40% 30%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 85% 40%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 25% 55%, #fff 50%, transparent 51%),
+    radial-gradient(circle at 12% 18%, rgb(200 50 60 / 16%), transparent 40%),
+    radial-gradient(circle at 88% 12%, rgb(31 122 76 / 18%), transparent 42%),
+    linear-gradient(180deg, #0b1622 0%, #13202d 60%, #1a2a38 100%);
+  --xmas-snow: #e9f2fb;
+  --xmas-snow-shadow: rgb(0 0 0 / 0%);
+}
+:root.christmas {
+  background-color: var(--surface);
+  background-image: var(--xmas-bg);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  min-height: 100%;
+}
+:root.christmas body {
+  background: transparent;
+  padding-top: 28px;
+}
+
+/* Camada de enfeites: nunca captura cliques. */
+.xmas-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+}
+
+/* Varal de luzes no topo */
+.xmas-garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 34px;
+  display: flex;
+  justify-content: space-around;
+  background: radial-gradient(ellipse 34px 14px at 50% 0, transparent 12px, #2d4a35 13px, #2d4a35 14px, transparent 15px) 0 0 / 48px 18px repeat-x;
+}
+.xmas-bulb {
+  position: relative;
+  top: 10px;
+  width: 9px;
+  height: 15px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--c);
+  box-shadow: 0 2px 10px 2px var(--c);
+  animation: xmas-twinkle 1.6s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+.xmas-bulb::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: #4b5a52;
+}
+@keyframes xmas-twinkle {
+  0%, 100% { opacity: 1; box-shadow: 0 2px 12px 3px var(--c); }
+  50% { opacity: 0.35; box-shadow: 0 2px 4px 0 var(--c); }
+}
+
+/* Bolas penduradas nas laterais */
+.xmas-ornament {
+  position: absolute;
+  top: 24px;
+  width: 2px;
+  height: var(--len);
+  background: linear-gradient(var(--xmas-gold), #a07a2a);
+  transform-origin: top center;
+  animation: xmas-swing 4s ease-in-out infinite alternate;
+  animation-delay: var(--d);
+}
+.xmas-ornament::after {
+  content: "";
+  position: absolute;
+  bottom: -26px;
+  left: -13px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 30%, rgb(255 255 255 / 75%) 0 3px, transparent 7px),
+    linear-gradient(transparent 44%, rgb(255 255 255 / 35%) 44% 54%, transparent 54%),
+    var(--c);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 18%);
+}
+.xmas-ornament::before {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: -4px;
+  width: 10px;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--xmas-gold);
+}
+@keyframes xmas-swing {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+
+/* Flocos de neve */
+.xmas-flake {
+  position: absolute;
+  top: -2rem;
+  left: var(--x);
+  color: var(--xmas-snow);
+  font-size: var(--s);
+  opacity: var(--o);
+  text-shadow: 0 0 3px var(--xmas-snow-shadow);
+  animation: xmas-fall var(--t) linear infinite;
+  animation-delay: var(--d);
+  user-select: none;
+}
+@keyframes xmas-fall {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(var(--drift), 52vh) rotate(180deg); }
+  100% { transform: translate(0, 106vh) rotate(360deg); }
+}
+
+/* Árvore no canto inferior (só em telas largas) */
+.xmas-tree {
+  position: absolute;
+  right: 18px;
+  bottom: 0;
+  width: 110px;
+  opacity: 0.95;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 15%));
+}
+.xmas-tree .xmas-star {
+  transform-origin: 55px 14px;
+  animation: xmas-star 2.4s ease-in-out infinite;
+}
+@keyframes xmas-star {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+@media (max-width: 1100px) {
+  .xmas-tree { display: none; }
+}
+@media (max-width: 1100px) {
+  .xmas-ornament { display: none; }
+}
+
+/* Toques festivos no conteúdo */
+:root.christmas .welcome-card,
+:root.christmas #dashboard-app > header {
+  position: relative;
+}
+:root.christmas .welcome-card {
+  overflow: hidden;
+}
+:root.christmas .welcome-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: repeating-linear-gradient(-45deg, var(--xmas-red) 0 10px, #fff 10px 20px, var(--xmas-green) 20px 30px, #fff 30px 40px);
+}
+:root.christmas .eyebrow::before {
+  content: "🎄 ";
+}
+.xmas-greeting {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  background: var(--xmas-red);
+  color: #fff;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb,
+  .xmas-ornament,
+  .xmas-tree .xmas-star { animation: none; }
+  .xmas-flake { display: none; }
+}
+@media print {
+  .xmas-layer { display: none; }
+  :root.christmas, :root.christmas body { background: #fff; padding-top: 0; }
+}

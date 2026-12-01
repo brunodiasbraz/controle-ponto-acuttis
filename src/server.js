@@ -15,6 +15,9 @@ if (process.env.NODE_ENV === 'production' && !appOrigin)
   throw new Error('Defina APP_ORIGIN com a URL HTTPS pública da aplicação em produção.');
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
 const json = (res, status, value) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(value)); };
+// Tema de Natal: só é incluído na página quando CHRISTMAS_THEME=true.
+const christmasTheme = process.env.CHRISTMAS_THEME === 'true';
+const stripChristmas = html => html.replace(/^.*\/christmas\.(css|js).*\r?\n/gm, '');
 const cookieSecure = process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production';
 const cookieName = cookieSecure ? '__Host-ponto_session' : 'ponto_session';
 const loginAttempts = new Map();
@@ -233,7 +236,8 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET') return json(res, 405, { error: 'Método não permitido.' });
     const file = resolve(publicRoot, `.${url.pathname === '/' ? '/index.html' : url.pathname}`);
     if (!file.startsWith(publicRoot + sep) && file !== publicRoot) return json(res, 403, { error: 'Acesso negado.' });
-    const content = await readFile(file);
+    let content = await readFile(file);
+    if (file === resolve(publicRoot, 'index.html') && !christmasTheme) content = stripChristmas(content.toString('utf8'));
     res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream' });
     res.end(content);
   } catch (error) {
