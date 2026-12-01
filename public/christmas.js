@@ -1,7 +1,22 @@
 // Tema de Natal. O servidor só inclui este script quando CHRISTMAS_THEME=true no .env.
+// Dentro disso, cada usuário escolhe (neste navegador) se quer ver o tema:
+// pela opção em Configurações › Aparência ou pelo aviso exibido ao abrir o painel.
 (() => {
   const root = document.documentElement;
-  root.classList.add("christmas");
+  const prefsKey = "controle-ponto.christmas";
+  const readPrefs = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(prefsKey) || "{}");
+      return { enabled: saved.enabled !== false, hideNotice: saved.hideNotice === true };
+    } catch {
+      return { enabled: true, hideNotice: false };
+    }
+  };
+  const savePrefs = (changes) => {
+    try {
+      localStorage.setItem(prefsKey, JSON.stringify({ ...readPrefs(), ...changes }));
+    } catch {}
+  };
 
   const layer = document.createElement("div");
   layer.className = "xmas-layer";
@@ -73,9 +88,151 @@
     </svg>`,
   );
 
+  // Clique na árvore: letreiro "Feliz Natal" iluminado por 5 segundos
+  const bulbColors = ["#ff4d5a", "#ffd54a", "#4cd47b", "#4db8ff", "#d77bff"];
+  let greeting;
+  let greetingTimer;
+  const showGreeting = () => {
+    greeting?.remove();
+    clearTimeout(greetingTimer);
+    greeting = document.createElement("div");
+    greeting.className = "xmas-hello";
+    greeting.setAttribute("role", "status");
+    const frame = document.createElement("div");
+    frame.className = "xmas-hello-frame";
+    // Lâmpadas da moldura (em cima, embaixo e nas laterais)
+    const rows = { top: 16, bottom: 16, left: 4, right: 4 };
+    Object.entries(rows).forEach(([side, count]) => {
+      const strip = document.createElement("div");
+      strip.className = `xmas-hello-bulbs xmas-hello-${side}`;
+      for (let i = 0; i < count; i += 1) {
+        const bulb = document.createElement("span");
+        bulb.style.setProperty("--c", bulbColors[i % bulbColors.length]);
+        bulb.className = i % 2 ? "odd" : "even";
+        strip.append(bulb);
+      }
+      frame.append(strip);
+    });
+    // Letras em neon, cada uma piscando em seu ritmo
+    const text = document.createElement("div");
+    text.className = "xmas-hello-text";
+    text.setAttribute("aria-label", "Feliz Natal");
+    [..."Feliz Natal"].forEach((char, i) => {
+      const letter = document.createElement("span");
+      letter.textContent = char === " " ? "\u00a0" : char;
+      letter.setAttribute("aria-hidden", "true");
+      letter.style.setProperty("--c", bulbColors[i % bulbColors.length]);
+      letter.style.setProperty("--d", `${(i * 0.17).toFixed(2)}s`);
+      text.append(letter);
+    });
+    frame.append(text);
+    const sub = document.createElement("div");
+    sub.className = "xmas-hello-sub";
+    sub.textContent = "✦ e um próspero Ano Novo ✦";
+    frame.append(sub);
+    greeting.append(frame);
+    // Estrelinhas saindo do centro
+    for (let i = 0; i < 28; i += 1) {
+      const spark = document.createElement("span");
+      spark.className = "xmas-spark";
+      spark.textContent = i % 3 ? "✦" : "✧";
+      const angle = (i / 28) * Math.PI * 2;
+      const dist = rand(160, 380);
+      spark.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+      spark.style.setProperty("--ty", `${Math.sin(angle) * dist * 0.7}px`);
+      spark.style.setProperty("--c", bulbColors[i % bulbColors.length]);
+      spark.style.setProperty("--d", `${rand(0, 0.6).toFixed(2)}s`);
+      greeting.append(spark);
+    }
+    document.body.append(greeting);
+    greetingTimer = setTimeout(() => greeting?.remove(), 5000);
+  };
+  const tree = layer.querySelector(".xmas-tree");
+  tree.addEventListener("click", showGreeting);
+
+  let toggle;
+  const setEnabled = (enabled) => {
+    savePrefs({ enabled });
+    root.classList.toggle("christmas", enabled);
+    if (enabled) document.body.append(layer);
+    else {
+      layer.remove();
+      greeting?.remove();
+    }
+    if (toggle) toggle.checked = enabled;
+  };
+
+  // Opção em Configurações › Aparência
+  const mountSetting = () => {
+    const panel = document.querySelector("#panel-appearance");
+    if (!panel) return;
+    panel.insertAdjacentHTML(
+      "beforeend",
+      `<div class="mb-3">
+        <div class="form-check form-switch">
+          <input id="christmas-theme-toggle" class="form-check-input" type="checkbox" role="switch" />
+          <label for="christmas-theme-toggle" class="form-check-label">Tema de Natal 🎄</label>
+        </div>
+        <div class="form-text">Luzes, neve e enfeites natalinos. A escolha é salva neste navegador.</div>
+      </div>`,
+    );
+    toggle = panel.querySelector("#christmas-theme-toggle");
+    toggle.checked = readPrefs().enabled;
+    toggle.addEventListener("change", () => setEnabled(toggle.checked));
+  };
+
+  // Aviso ao abrir o painel, com opção de desativar
+  const mountNotice = () => {
+    const dashboard = document.querySelector("#dashboard-app");
+    if (!dashboard) return;
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<dialog id="christmas-dialog" class="day-dialog christmas-dialog" aria-labelledby="christmas-dialog-title">
+        <form method="dialog" class="p-4 text-center">
+          <div class="christmas-dialog-icon" aria-hidden="true">🎄</div>
+          <div class="eyebrow">BOAS FESTAS</div>
+          <h2 id="christmas-dialog-title" class="h5">O tema de Natal está ativo</h2>
+          <p class="text-secondary small mb-3">Se preferir o visual de sempre, você pode desativar agora. Dá para mudar depois em Configurações › Aparência.</p>
+          <div class="form-check d-inline-block text-start mb-3">
+            <input id="christmas-dialog-hide" class="form-check-input" type="checkbox" />
+            <label for="christmas-dialog-hide" class="form-check-label small">Não mostrar este aviso novamente</label>
+          </div>
+          <div class="d-flex justify-content-center gap-2">
+            <button id="christmas-dialog-disable" class="btn btn-outline-secondary" type="button">Desativar tema</button>
+            <button id="christmas-dialog-keep" class="btn btn-primary" type="button">Manter tema</button>
+          </div>
+        </form>
+      </dialog>`,
+    );
+    const dialog = document.querySelector("#christmas-dialog");
+    const hide = dialog.querySelector("#christmas-dialog-hide");
+    const close = () => {
+      if (hide.checked) savePrefs({ hideNotice: true });
+      dialog.close();
+    };
+    dialog.querySelector("#christmas-dialog-keep").addEventListener("click", close);
+    dialog.querySelector("#christmas-dialog-disable").addEventListener("click", () => {
+      setEnabled(false);
+      close();
+    });
+    dialog.addEventListener("cancel", () => { if (hide.checked) savePrefs({ hideNotice: true }); });
+
+    // Mostra uma vez por abertura da página, quando o painel fica visível.
+    let shown = false;
+    const maybeShow = () => {
+      const prefs = readPrefs();
+      if (shown || dashboard.hidden || !prefs.enabled || prefs.hideNotice) return;
+      shown = true;
+      observer.disconnect();
+      dialog.showModal();
+    };
+    const observer = new MutationObserver(maybeShow);
+    observer.observe(dashboard, { attributes: true, attributeFilter: ["hidden"] });
+    maybeShow();
+  };
+
   const mount = () => {
-    document.body.append(layer);
-    // Selo "Boas festas" ao lado do título do painel
+    // Selo "Boas festas" ao lado do título do painel (o CSS o esconde com o tema desligado)
     const eyebrow = document.querySelector("#dashboard-app .eyebrow");
     if (eyebrow && !eyebrow.querySelector(".xmas-greeting")) {
       const tag = document.createElement("span");
@@ -83,6 +240,9 @@
       tag.textContent = "BOAS FESTAS";
       eyebrow.append(tag);
     }
+    if (readPrefs().enabled) setEnabled(true);
+    mountSetting();
+    mountNotice();
   };
   if (document.body) mount();
   else document.addEventListener("DOMContentLoaded", mount, { once: true });

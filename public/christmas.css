@@ -158,8 +158,134 @@
   0%, 100% { opacity: 1; }
   50% { opacity: 0.55; }
 }
+/* A árvore é clicável (o resto da camada não captura cliques). */
+.xmas-tree {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  transform-origin: bottom center;
+}
+.xmas-tree:hover {
+  transform: scale(1.08) rotate(-2deg);
+}
 @media (max-width: 1100px) {
   .xmas-tree { display: none; }
+}
+
+/* Letreiro "Feliz Natal" */
+.xmas-hello {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(circle at center, rgb(10 20 30 / 55%), rgb(10 20 30 / 0%) 65%);
+  animation: xmas-hello-life 5s ease forwards;
+}
+@keyframes xmas-hello-life {
+  0% { opacity: 0; }
+  8%, 88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.xmas-hello-frame {
+  position: relative;
+  padding: clamp(1.6rem, 4vw, 2.6rem) clamp(1.8rem, 6vw, 4rem);
+  border-radius: 28px;
+  background: linear-gradient(160deg, #1a0f14, #0d1a14);
+  border: 3px solid #e8b64c;
+  box-shadow:
+    0 0 0 6px #7a1f27,
+    0 0 0 9px #e8b64c,
+    0 0 45px 10px rgb(232 182 76 / 45%),
+    0 20px 60px rgb(0 0 0 / 45%);
+  text-align: center;
+  animation: xmas-hello-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+@keyframes xmas-hello-pop {
+  from { transform: scale(0.4) rotate(-6deg); }
+  to { transform: scale(1) rotate(0); }
+}
+.xmas-hello-text {
+  font-family: "Brush Script MT", "Segoe Script", "Lucida Handwriting", cursive;
+  font-size: clamp(3rem, 11vw, 6.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.xmas-hello-text span {
+  display: inline-block;
+  color: #fff;
+  text-shadow:
+    0 0 4px #fff,
+    0 0 10px var(--c),
+    0 0 22px var(--c),
+    0 0 42px var(--c),
+    0 0 70px var(--c);
+  animation: xmas-neon 1.4s ease-in-out infinite, xmas-bounce 2.2s ease-in-out infinite;
+  animation-delay: var(--d);
+}
+@keyframes xmas-neon {
+  0%, 100% { opacity: 1; filter: brightness(1.15); }
+  45% { opacity: 1; }
+  50% { opacity: 0.35; filter: brightness(0.7); }
+  55% { opacity: 1; }
+}
+@keyframes xmas-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.xmas-hello-sub {
+  margin-top: 0.4rem;
+  color: #ffe9a8;
+  font-size: clamp(0.85rem, 2.4vw, 1.15rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px rgb(232 182 76 / 80%);
+}
+.xmas-hello-bulbs {
+  position: absolute;
+  display: flex;
+  justify-content: space-around;
+}
+.xmas-hello-top,
+.xmas-hello-bottom { left: 18px; right: 18px; }
+.xmas-hello-top { top: -6px; }
+.xmas-hello-bottom { bottom: -6px; }
+.xmas-hello-left,
+.xmas-hello-right { top: 22px; bottom: 22px; flex-direction: column; }
+.xmas-hello-left { left: -6px; }
+.xmas-hello-right { right: -6px; }
+.xmas-hello-bulbs span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 8px 3px var(--c);
+  animation: xmas-chase 0.7s steps(1) infinite;
+}
+.xmas-hello-bulbs span.odd {
+  animation-delay: 0.35s;
+}
+@keyframes xmas-chase {
+  0% { opacity: 1; }
+  50% { opacity: 0.2; box-shadow: none; }
+}
+.xmas-spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: var(--c);
+  font-size: 1.4rem;
+  text-shadow: 0 0 10px var(--c);
+  opacity: 0;
+  animation: xmas-spark 1.8s ease-out infinite;
+  animation-delay: var(--d);
+}
+@keyframes xmas-spark {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.2) rotate(180deg); }
 }
 @media (max-width: 1100px) {
   .xmas-ornament { display: none; }
@@ -183,6 +309,17 @@
 :root.christmas .eyebrow::before {
   content: "🎄 ";
 }
+:root:not(.christmas) .xmas-greeting {
+  display: none;
+}
+.christmas-dialog {
+  max-width: 420px;
+}
+.christmas-dialog-icon {
+  font-size: 2.6rem;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
 .xmas-greeting {
   display: inline-block;
   margin-left: 0.5rem;
@@ -197,7 +334,11 @@
 @media (prefers-reduced-motion: reduce) {
   .xmas-bulb,
   .xmas-ornament,
-  .xmas-tree .xmas-star { animation: none; }
+  .xmas-tree .xmas-star,
+  .xmas-hello-frame,
+  .xmas-hello-text span,
+  .xmas-hello-bulbs span { animation: none; }
+  .xmas-spark { display: none; }
   .xmas-flake { display: none; }
 }
 @media print {
