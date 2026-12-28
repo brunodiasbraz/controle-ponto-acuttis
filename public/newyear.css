@@ -1,0 +1,290 @@
+/* Tema de Ano Novo — ativado por newyear.js (classe .newyear no <html>) quando NEW_YEAR_THEME=true. */
+:root.newyear {
+  --ny-gold: #e0a526;
+  --ny-navy: #16284a;
+  background-color: var(--surface);
+  background-image:
+    radial-gradient(circle at 10% 12%, rgb(224 165 38 / 14%), transparent 36%),
+    radial-gradient(circle at 92% 20%, rgb(34 103 165 / 13%), transparent 40%),
+    linear-gradient(180deg, #eef3fa 0%, #fbf6ea 100%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  min-height: 100%;
+}
+:root.newyear[data-theme="dark"] {
+  background-image:
+    radial-gradient(1px 1px at 15% 20%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 8%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 40% 30%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 88% 44%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 5% 60%, #fff 50%, transparent 51%),
+    radial-gradient(circle at 50% 115%, rgb(224 165 38 / 22%), transparent 48%),
+    linear-gradient(180deg, #080f22 0%, #101b36 60%, #1c2647 100%);
+}
+:root.newyear body {
+  background: transparent;
+}
+
+/* Fogos e confetes: nunca capturam cliques. */
+.ny-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+.ny-canvas-show {
+  z-index: 2001;
+}
+
+/* Desenhos reutilizados (globos, taça, chapéu, fita, letreiro) */
+.ny-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.ny-art {
+  display: block;
+  pointer-events: none;
+}
+
+/* Globos e fita nas margens, atrás do conteúdo */
+.ny-decor {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.ny-hang {
+  position: absolute;
+  top: 0;
+  width: var(--w);
+  padding-top: var(--len);
+  background: linear-gradient(var(--ny-gold), #8a5a1c) top center / 2px var(--len) no-repeat;
+  transform-origin: top center;
+  animation: ny-swing 5s ease-in-out infinite alternate;
+}
+.ny-hang .ny-art { width: 100%; aspect-ratio: 1; }
+.ny-hang-a { --w: 36px; --len: 150px; left: 3px; }
+.ny-hang-b { --w: 28px; --len: 250px; left: 7px; animation-delay: -2s; }
+.ny-hang-c { --w: 34px; --len: 210px; right: 3px; animation-delay: -3s; }
+.ny-hang-d { --w: 66px; --len: 60px; right: 14px; animation-delay: -1s; }
+@keyframes ny-swing {
+  from { transform: rotate(-2.5deg); }
+  to { transform: rotate(2.5deg); }
+}
+.ny-corner-ribbon {
+  position: absolute;
+  left: -10px;
+  transform: scaleX(-1);
+  bottom: -20px;
+  width: 360px;
+  height: 216px;
+}
+@media (max-width: 1100px) {
+  .ny-hang { display: none; }
+  .ny-corner-ribbon { width: 200px; height: 120px; }
+}
+
+/* Letreiro no topo do painel */
+.ny-banner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 88px;
+  margin-bottom: 1.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(circle at 50% 40%, #1d3474, #0b1740 70%);
+  box-shadow: 0 8px 24px rgb(11 23 64 / 22%);
+  cursor: pointer;
+}
+.ny-banner .ny-art:not(.ny-art-lettering-line) { position: absolute; }
+.ny-banner .ny-ball-a { width: 96px; height: 96px; left: -18px; bottom: -34px; }
+.ny-banner .ny-ball-b { width: 36px; height: 36px; left: 146px; bottom: 8px; }
+.ny-banner .ny-art-flute { width: 30px; height: 98px; left: 100px; top: 6px; transform: rotate(9deg); }
+.ny-banner .ny-art-cork { width: 24px; height: 28px; left: 150px; top: 8px; transform: rotate(-28deg); }
+.ny-banner .ny-art-hat { width: 62px; height: 78px; right: 118px; top: 4px; transform: rotate(18deg); }
+.ny-banner .ny-art-ribbon { width: 130px; height: 78px; right: -4px; bottom: -8px; }
+.ny-banner-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75rem;
+}
+.ny-banner .ny-art-lettering-line { width: 470px; height: 64px; }
+.ny-banner-text {
+  display: grid;
+  gap: 0.15rem;
+  text-align: left;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+.ny-banner-count {
+  color: #ffdc85;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 1199px) {
+  .ny-banner .ny-ball-b, .ny-banner .ny-art-cork, .ny-banner .ny-art-hat { display: none; }
+  .ny-banner .ny-art-lettering-line { width: 400px; height: 55px; }
+}
+@media (max-width: 991px) {
+  .ny-banner .ny-art-flute { display: none; }
+  .ny-banner .ny-art-ribbon { width: 80px; height: 48px; }
+  .ny-banner .ny-ball-a { width: 64px; height: 64px; bottom: -22px; }
+  .ny-banner-content { flex-direction: column; gap: 0.1rem; }
+  .ny-banner .ny-art-lettering-line { width: min(330px, 80%); height: 46px; }
+  .ny-banner-wish { display: none; }
+}
+
+/* Taças no canto (só em telas largas; nas menores, o letreiro abre o brinde) */
+.ny-toast {
+  position: fixed;
+  right: 14px;
+  bottom: 10px;
+  width: 112px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  cursor: pointer;
+  z-index: 6;
+}
+.ny-toast svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.ny-toast:focus-visible,
+.ny-banner:focus-visible {
+  outline: 3px solid var(--ny-gold);
+  outline-offset: 2px;
+}
+.ny-glass {
+  transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.ny-toast:hover .ny-glass-left { transform: rotate(6deg); }
+.ny-toast:hover .ny-glass-right { transform: rotate(-6deg); }
+.ny-clink {
+  opacity: 0;
+  transition: opacity 0.2s 0.1s;
+}
+.ny-toast:hover .ny-clink { opacity: 1; }
+.ny-bubble {
+  animation: ny-bubble 2s ease-in infinite;
+}
+.ny-bubble:nth-child(2) { animation-delay: -0.7s; }
+.ny-bubble:nth-child(3) { animation-delay: -1.3s; }
+@keyframes ny-bubble {
+  0% { transform: translateY(0); opacity: 0; }
+  25% { opacity: 0.95; }
+  100% { transform: translateY(-19px); opacity: 0; }
+}
+@media (max-width: 1100px) {
+  .ny-toast { display: none; }
+}
+
+/* Mensagem em tela cheia */
+.ny-hello {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 110%, rgb(36 62 132 / 97%), rgb(9 18 52 / 97%) 70%);
+  animation: ny-hello-life 7s ease forwards;
+}
+@keyframes ny-hello-life {
+  0% { opacity: 0; }
+  6%, 90% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.ny-hello-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  --u: min(1vw, 1.6vh);
+}
+.ny-hello-scene .ny-art { position: absolute; }
+.ny-hello-scene .ny-ball-a { width: calc(30 * var(--u)); height: calc(30 * var(--u)); left: calc(-6 * var(--u)); bottom: calc(-8 * var(--u)); }
+.ny-hello-scene .ny-ball-b { width: calc(11 * var(--u)); height: calc(11 * var(--u)); left: calc(25 * var(--u)); bottom: calc(2 * var(--u)); }
+.ny-hello-scene .ny-art-flute { width: calc(12 * var(--u)); height: calc(39 * var(--u)); left: calc(3 * var(--u)); top: calc(1.5 * var(--u)); transform: rotate(10deg); }
+.ny-hello-scene .ny-art-cork { width: calc(7 * var(--u)); height: calc(8 * var(--u)); left: calc(19 * var(--u)); top: calc(4 * var(--u)); transform: rotate(-28deg); }
+.ny-hello-scene .ny-art-hat { width: calc(20 * var(--u)); height: calc(25 * var(--u)); right: calc(2 * var(--u)); top: calc(4 * var(--u)); transform: rotate(24deg); }
+.ny-hello-scene .ny-art-ribbon { width: calc(42 * var(--u)); height: calc(25 * var(--u)); right: calc(-1 * var(--u)); bottom: calc(-3 * var(--u)); }
+.ny-hello-content {
+  position: relative;
+  text-align: center;
+  color: #fff;
+}
+.ny-hello-content .ny-art-lettering {
+  width: min(82vw, 82vh);
+  height: min(56vw, 56vh);
+  margin: 0 auto;
+  animation: ny-rise 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+}
+@keyframes ny-rise {
+  from { opacity: 0; transform: translateY(12%) scale(0.8); }
+  to { opacity: 1; transform: none; }
+}
+.ny-hello-year {
+  color: #ffdc85;
+  font-size: clamp(1.8rem, 5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.ny-hello-sub {
+  font-size: clamp(1.05rem, 3vw, 1.5rem);
+}
+.ny-hello-count {
+  margin-top: 0.5rem;
+  color: #ffdc85;
+  font-size: clamp(0.95rem, 2.6vw, 1.2rem);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Toques festivos no conteúdo */
+:root.newyear .welcome-card {
+  position: relative;
+  overflow: hidden;
+}
+:root.newyear .welcome-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--ny-navy), var(--ny-gold), var(--ny-navy));
+}
+.newyear-dialog {
+  max-width: 420px;
+}
+.newyear-dialog-icon {
+  font-size: 2.6rem;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-hang,
+  .ny-bubble,
+  .ny-hello,
+  .ny-hello-content .ny-art-lettering { animation: none; }
+  .ny-bubble { opacity: 0.8; }
+  .ny-glass { transition: none; }
+}
+@media print {
+  .ny-canvas, .ny-decor, .ny-toast, .ny-hello, .ny-banner { display: none; }
+  :root.newyear, :root.newyear body { background: #fff; }
+}
